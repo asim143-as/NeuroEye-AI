@@ -134,8 +134,8 @@ def api_classify():
         "model_used": result["model_used"],
         "original": img_to_data_url(result["cropped_original"]),
         "gradcam": img_to_data_url(result["gradcam"]),
-        "enhanced": img_to_data_url(result["previews"]["enhanced"]),
-        "enhanced_label": result["preview_labels"]["enhanced"],
+        "enhanced": img_to_data_url(result["enhanced"]),
+        "enhanced_label": result["enhanced_label"],
     })
 
 

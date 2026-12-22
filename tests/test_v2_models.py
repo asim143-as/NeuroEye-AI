@@ -8,10 +8,11 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from medsight.image_utils import (
-    analyze_brain_mri,
     check_image_quality,
     crop_brain_bbox,
     crop_fundus_circle,
+    enhance_brain,
+    enhance_retina,
     preprocess_for_model,
 )
 from medsight.real_models import DISEASE_CONFIG, build_backbone, detect_modality
@@ -55,12 +56,9 @@ def test_modality_detector():
     assert detect_modality(brain)["modality"] == "brain"
 
 
-def test_analyze_brain_mri_outputs():
-    brain = _fake_brain_mri_with_padding()
-    res = analyze_brain_mri(brain)
-    assert set(res["stages"].keys()) >= {"original", "grayscale", "smoothed", "enhanced", "mask"}
-    assert res["annotated"].shape == (256, 256, 3)
-    assert "candidate_regions" in res["measurements"]
+def test_enhance_helpers():
+    assert enhance_retina(_fake_fundus_with_borders()).shape == (256, 256)
+    assert enhance_brain(_fake_brain_mri_with_padding()).shape == (256, 256)
 
 
 def test_image_quality_flags_dark_and_small():

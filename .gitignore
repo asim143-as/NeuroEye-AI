@@ -1,17 +1,20 @@
-# Datasets (large - re-download via prepare_datasets.py)
+# Raw datasets (manually downloaded into data/retina/ and data/brain/)
 data/
 
 # Python caches
 __pycache__/
 *.py[cod]
+*.egg-info/
 .pytest_cache/
 
-# Virtual environments & IDE
+# Virtual environments
 .venv/
 venv/
+env/
+
+# IDE & OS files
 .vscode/
 .idea/
-
-# OS files
 .DS_Store
 Thumbs.db
+*.log

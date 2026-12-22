@@ -9,10 +9,10 @@
 
 | File | Kaam |
 |---|---|
-| `app.py` | Flask web server — image receive karta hai, model chalata hai, result JSON bhejta hai. |
-| `medsight/image_utils.py` | **OpenCV Preprocessing** — black border/skull crop karta hai, CLAHE contrast enhance karta hai, aur image quality check karta hai. |
-| `medsight/real_models.py` | **PyTorch ResNet18** models load karta hai, **Auto-Detect** (Retina vs Brain MRI) karta hai, prediction & **Grad-CAM heatmap** banata hai. |
-| `train_models.py` | Real datasets par **transfer learning** se dono models train karta hai aur accuracy/confusion matrix save karta hai. |
+| `app.py` | Flask web server — image receive karta hai, model chalata hai, result aur model info dikhata hai. |
+| `medsight/image_utils.py` | **OpenCV Preprocessing** — black border/skull crop karta hai, CLAHE contrast enhance karta hai, aur quality check karta hai. |
+| `medsight/real_models.py` | **PyTorch ResNet18** models load karta hai, **Auto-Detect** (Retina vs Brain MRI) karta hai, aur **Grad-CAM heatmap** banata hai. |
+| `train_models.py` | Manually downloaded dataset (`data/`) par **transfer learning fine-tuning** karta hai aur **confusion matrix + training graphs** save karta hai. |
 
 ---
 

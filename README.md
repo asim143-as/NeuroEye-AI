@@ -1,117 +1,56 @@
-# MedSight v2 — Dual-Disease AI Medical Image Analysis Assistant
+# NeuroEye AI (MedSight) — Dual-Disease Medical Image Analyzer
 
-**Programming for AI (AIC270) — Lab Project**  
-COMSATS University Islamabad, Attock Campus
+**Programming for AI (AIC270) — Project**  
+Fine-tuned **PyTorch ResNet18** web application with **OpenCV preprocessing** and **Grad-CAM** explainability for:
+- **Retina / Eye Disease** (`4 classes`: Cataract, Diabetic Retinopathy, Glaucoma, Normal) — **88.86%** test accuracy (`4,217` images)
+- **Brain Tumor MRI** (`4 classes`: Glioma, Meningioma, No Tumor, Pituitary) — **97.25%** test accuracy (`7,023` images)
 
-MedSight v2 upgrades the original course project with **real PyTorch deep learning models**
-trained on real medical imaging datasets — alongside all original AIC270 lab modules
-(Lab 01–13).
+> **Disclaimer:** Educational project only — not a medical device and not for clinical diagnosis.
 
-> **Medical Disclaimer:** MedSight is for educational and research demonstration only.
-> It is not a certified medical device and must not be used for clinical diagnosis or treatment.
+## Dataset Structure (Manually Downloaded)
+Place your downloaded dataset images in `ImageFolder` format:
 
----
+```text
+data/
+├── retina/{train,val,test}/{cataract,diabetic_retinopathy,glaucoma,normal}/*.jpg
+└── brain/{train,val,test}/{glioma,meningioma,notumor,pituitary}/*.jpg
+```
 
-## Real Trained Deep Learning Models (PyTorch Transfer Learning)
+## How to Run
 
-When you upload your own image or click a real test sample in the web app, MedSight uses
-real **PyTorch ResNet18** transfer-learning models (NOT the synthetic circle demo):
-
-| Disease Module | Dataset (Hugging Face) | Classes (4 each) | Features |
-|----------------|------------------------|------------------|----------|
-| **Retina / Eye Disease** | `nks9/NKS_EYE_DISEASE_CLASSIFICATION` (4,217 fundus images) | Cataract, Diabetic Retinopathy, Glaucoma, Normal | Fundus border auto-crop, Grad-CAM heatmap, OpenCV green/CLAHE/vessel previews |
-| **Brain Tumor MRI** | `Hemg/Brain-Tumor-MRI-Dataset` (7,023 MRI scans) | Glioma, Meningioma, No Tumor, Pituitary | Skull tight crop, Grad-CAM heatmap, OpenCV denoised/CLAHE/bright-region previews |
-
-### Built-In Safety & Real-World Robustness
-- **Consistent anatomical cropping** (`medsight/image_utils.py`): used identically during both training and inference so photos with black borders or different aspect ratios work accurately.
-- **Auto-Detect Modality Mode**: automatically detects whether an uploaded scan is a **Retina Fundus** photo or a **Brain MRI** scan, and warns if the uploaded image doesn't match the selected tab or looks unrelated (e.g., selfie/screenshot).
-- **Grad-CAM Explainability**: overlays a heatmap showing which anatomical region drove the neural network's prediction.
-- **Image Quality & Uncertainty Checks**: flags blurry, tiny, dark, overexposed, or low-confidence predictions.
-
----
-
-## Setup & Running (Windows PowerShell)
-
+### 1. Install Dependencies
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 1. Start the Web Application (Recommended)
+### 2. Run the Web App
+Double-click `run_app.bat` or run:
 ```powershell
 python app.py
 ```
-Open **http://127.0.0.1:5000** in your browser.
-- Choose **Auto-Detect**, **Retina / Eye Disease**, or **Brain Tumor MRI**.
-- Drag & drop your own medical image or click any **real held-out test sample**.
-- View the prediction, confidence bars, **Grad-CAM heatmap**, OpenCV preprocessing stages, and risk/educational notes.
+Open **http://127.0.0.1:5000**
 
-### 2. Re-download Datasets & Re-train Models (Optional)
-Pre-trained weights are saved in `models/retina_model.pt` and `models/brain_model.pt`.
-To re-download datasets and train from scratch:
+### 3. Re-train Models & Generate Graphs (Optional)
 ```powershell
-python -u prepare_datasets.py
-python -u train_models.py --disease brain
-python -u train_models.py --disease retina
+python train_models.py --disease retina
+python train_models.py --disease brain
 ```
+Saves trained weights in `models/` and confusion matrix / training curve graphs in `results/`.
 
-### 3. Run the CLI Lab Pipeline & Tests
-```powershell
-python main.py          # original AIC270 lab pipeline (synthetic data)
-python -m pytest tests/ -v
-```
-
----
-
-## Project Structure
-
-```
+## Project Files
+```text
 medsight/
-├── app.py                     Flask web app (dual-disease real models + lab dashboard)
-├── prepare_datasets.py        Streaming Hugging Face downloader & stratified splitter
-├── train_models.py            PyTorch 2-stage transfer-learning trainer + evaluation charts
-├── main.py                    Original AIC270 CLI pipeline (synthetic labs)
-├── models/
-│   ├── retina_model.pt        Trained Retina ResNet18 checkpoint
-│   ├── retina_metrics.json    Held-out Retina test metrics & confusion matrix
-│   ├── brain_model.pt         Trained Brain MRI ResNet18 checkpoint
-│   └── brain_metrics.json     Held-out Brain MRI test metrics & confusion matrix
+├── app.py                  Flask web server & API
+├── train_models.py         PyTorch ResNet18 fine-tuning + graph generation
+├── run_app.bat             1-click Windows launcher
+├── requirements.txt        Python dependencies
+├── VIVA_GUIDE.md           1-page Roman Urdu viva cheat sheet
 ├── medsight/
-│   ├── real_models.py         PyTorch inference, Grad-CAM, modality auto-detect, clinical info
-│   ├── image_utils.py         Anatomical cropping, Brain MRI OpenCV pipeline, quality checks
-│   ├── pipeline.py            Shared routing (real uploads vs synthetic lab samples)
-│   ├── preprocessing.py       Lab 12 + 13 (OpenCV retina pipeline)
-│   ├── dataset.py             Lab 02 + 12 (synthetic retina demo dataset)
-│   ├── classifier.py          Synthetic NumPy softmax classifier
-│   ├── optimization.py        Lab 05 (SA) + Lab 06 (GA) + Lab 07 (Robot GA)
-│   ├── patients.py            Lab 01 + 03 (records, primes, hereditary risk)
-│   ├── geography_puzzle.py    Lab 04 (nearest clinic, appointment solver)
-│   ├── sentiment.py           Lab 11 (feedback sentiment analysis)
-│   └── model_keras.py         Optional legacy Keras module
-├── templates/index.html       Dual-disease dashboard UI
-├── static/
-│   ├── app.js                 Mode tabs, drag-drop upload, Grad-CAM & metrics rendering
-│   ├── style.css              Modern responsive medical UI
-│   └── samples/               Held-out real test samples (retina/ and brain/)
-├── results/                   Confusion matrices, training curves, lab charts, reports
-└── tests/
-    ├── test_medsight.py       Original 10 lab tests
-    └── test_v2_models.py      9 tests for v2 real-disease pipeline
+│   ├── image_utils.py      OpenCV cropping, CLAHE enhancement, quality check
+│   └── real_models.py      Model loading, Auto-Detect & Grad-CAM
+├── models/                 Trained .pt models & metrics JSON files
+├── results/                Confusion matrices & training curve graphs
+├── templates/index.html    Web UI + Model Info & Accuracy section
+├── static/                 style.css, app.js & test sample images
+└── tests/                  Unit tests (test_v2_models.py)
 ```
-
----
-
-## AIC270 Lab Topic Mapping (Preserved)
-
-| Lab | Topic | Module |
-|-----|-------|--------|
-| Lab 01 | Python data structures & functions | `medsight/patients.py` |
-| Lab 02 | NumPy | `medsight/dataset.py`, `preprocessing.py` |
-| Lab 03 | Logical programming (primes, family tree) | `medsight/patients.py` |
-| Lab 04 | Geography & constraint puzzle solver | `medsight/geography_puzzle.py` |
-| Lab 05 | Simulated Annealing | `medsight/optimization.py` |
-| Lab 06 | Genetic Algorithm (feature selection) | `medsight/optimization.py` |
-| Lab 07 | Robot controller using GA | `medsight/optimization.py` |
-| Lab 08–10 | Neural networks / Medical image classification | `train_models.py`, `medsight/real_models.py` (PyTorch) + `model_keras.py` / `classifier.py` |
-| Lab 11 | Sentiment classification | `medsight/sentiment.py` |
-| Lab 12 | OpenCV basics | `medsight/preprocessing.py`, `medsight/image_utils.py` |
-| Lab 13 | Smoothing & template matching | `medsight/preprocessing.py` |
