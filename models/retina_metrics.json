@@ -1,0 +1,157 @@
+{
+  "disease": "retina",
+  "title": "Retina / Eye Disease",
+  "arch": "resnet18",
+  "input_size": 224,
+  "classes": [
+    "cataract",
+    "diabetic_retinopathy",
+    "glaucoma",
+    "normal"
+  ],
+  "display_classes": [
+    "Cataract",
+    "Diabetic Retinopathy",
+    "Glaucoma",
+    "Normal Retina"
+  ],
+  "counts": {
+    "train": 3225,
+    "val": 570,
+    "test": 422
+  },
+  "best_val_f1": 0.8998,
+  "test_accuracy": 0.8886,
+  "test_macro_f1": 0.8883,
+  "test_loss": 0.2931,
+  "confusion_matrix": [
+    [
+      91,
+      0,
+      6,
+      4
+    ],
+    [
+      0,
+      101,
+      0,
+      0
+    ],
+    [
+      6,
+      3,
+      78,
+      18
+    ],
+    [
+      2,
+      3,
+      5,
+      105
+    ]
+  ],
+  "per_class": {
+    "Cataract": {
+      "precision": 0.9192,
+      "recall": 0.901,
+      "f1": 0.91,
+      "support": 101
+    },
+    "Diabetic Retinopathy": {
+      "precision": 0.9439,
+      "recall": 1.0,
+      "f1": 0.9712,
+      "support": 101
+    },
+    "Glaucoma": {
+      "precision": 0.8764,
+      "recall": 0.7429,
+      "f1": 0.8041,
+      "support": 105
+    },
+    "Normal Retina": {
+      "precision": 0.8268,
+      "recall": 0.913,
+      "f1": 0.8678,
+      "support": 115
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "stage": "head",
+      "train_loss": 1.1418,
+      "train_acc": 0.5051,
+      "val_loss": 0.7079,
+      "val_acc": 0.7175,
+      "val_f1": 0.7216
+    },
+    {
+      "epoch": 2,
+      "stage": "head",
+      "train_loss": 0.9645,
+      "train_acc": 0.613,
+      "val_loss": 0.6051,
+      "val_acc": 0.7614,
+      "val_f1": 0.759
+    },
+    {
+      "epoch": 3,
+      "stage": "finetune",
+      "train_loss": 0.7593,
+      "train_acc": 0.7498,
+      "val_loss": 0.3405,
+      "val_acc": 0.8737,
+      "val_f1": 0.8716
+    },
+    {
+      "epoch": 4,
+      "stage": "finetune",
+      "train_loss": 0.596,
+      "train_acc": 0.8375,
+      "val_loss": 0.3464,
+      "val_acc": 0.8579,
+      "val_f1": 0.8578
+    },
+    {
+      "epoch": 5,
+      "stage": "finetune",
+      "train_loss": 0.5308,
+      "train_acc": 0.8552,
+      "val_loss": 0.2915,
+      "val_acc": 0.886,
+      "val_f1": 0.8851
+    },
+    {
+      "epoch": 6,
+      "stage": "finetune",
+      "train_loss": 0.4763,
+      "train_acc": 0.8828,
+      "val_loss": 0.2683,
+      "val_acc": 0.9,
+      "val_f1": 0.8975
+    },
+    {
+      "epoch": 7,
+      "stage": "finetune",
+      "train_loss": 0.4668,
+      "train_acc": 0.8834,
+      "val_loss": 0.2524,
+      "val_acc": 0.9018,
+      "val_f1": 0.8998
+    },
+    {
+      "epoch": 8,
+      "stage": "finetune",
+      "train_loss": 0.4362,
+      "train_acc": 0.9026,
+      "val_loss": 0.2483,
+      "val_acc": 0.8982,
+      "val_f1": 0.8959
+    }
+  ],
+  "charts": {
+    "confusion_matrix": "/results/retina_confusion_matrix.png",
+    "training_curves": "/results/retina_training_curves.png"
+  }
+}

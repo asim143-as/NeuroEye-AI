@@ -1,0 +1,17 @@
+# Datasets (large - re-download via prepare_datasets.py)
+data/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments & IDE
+.venv/
+venv/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

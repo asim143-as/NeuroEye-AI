@@ -1,0 +1,15 @@
+numpy
+pandas
+matplotlib
+opencv-python
+pillow
+flask
+scikit-learn
+torch
+torchvision
+pyarrow
+requests
+huggingface-hub
+pytest
+# Optional (only needed for legacy Keras script train_keras.py):
+# tensorflow

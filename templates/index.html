@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedSight — AI Medical Image Analyzer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="brand">
+      <span class="dot">✚</span>
+      <div>
+        <h1>MedSight</h1>
+        <p>Simple AI Medical Image Analyzer — Retina &amp; Brain MRI</p>
+      </div>
+    </div>
+    <div class="acc-pills">
+      {% if models.retina.available %}
+      <span class="pill">Retina: <b>{{ models.retina.accuracy }}%</b></span>
+      {% endif %}
+      {% if models.brain.available %}
+      <span class="pill">Brain MRI: <b>{{ models.brain.accuracy }}%</b></span>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="card">
+    <div class="mode-tabs" role="tablist">
+      <button type="button" class="mode-tab active" data-mode="auto">Auto-Detect</button>
+      <button type="button" class="mode-tab" data-mode="retina">Retina Eye</button>
+      <button type="button" class="mode-tab" data-mode="brain">Brain MRI</button>
+    </div>
+
+    <form id="upload-form">
+      <input type="file" id="image-input" accept="image/*" hidden>
+      <div id="drop-area" class="drop-area" tabindex="0">
+        <div id="drop-placeholder">
+          <p class="drop-title">Drop your medical image here or click to upload</p>
+          <p class="drop-sub">Supports Retina Fundus photos &amp; Brain MRI scans (JPG, PNG)</p>
+        </div>
+        <div id="upload-preview-wrap" class="preview-wrap hidden">
+          <img id="upload-preview" alt="Preview">
+          <span id="upload-filename" class="muted"></span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="browse-btn" class="btn-light">Choose Image</button>
+        <button type="submit" class="btn-primary">Analyze Image</button>
+      </div>
+    </form>
+
+    <p id="error-msg" class="error"></p>
+    <div id="loading" class="loading hidden">
+      <span class="spinner"></span> Analyzing image...
+    </div>
+
+    <!-- Result -->
+    <section id="result" class="result hidden">
+      <div id="warning-box" class="warning hidden"></div>
+
+      <div class="result-head">
+        <div>
+          <span id="disease-badge" class="badge"></span>
+          <h2 id="prediction">—</h2>
+          <p id="model-used" class="muted small"></p>
+        </div>
+        <div class="conf">
+          <span>Confidence</span>
+          <strong id="confidence-val">—</strong>
+          <small id="severity-badge" class="sev"></small>
+        </div>
+      </div>
+
+      <div id="prob-bars" class="bars"></div>
+
+      <p id="info-summary" class="summary"></p>
+      <p id="info-advice" class="advice"></p>
+
+      <div class="img-row">
+        <figure>
+          <img id="img-original" alt="Input">
+          <figcaption>Processed Input</figcaption>
+        </figure>
+        <figure>
+          <img id="img-enhanced" alt="OpenCV Enhanced">
+          <figcaption id="cap-enhanced">OpenCV Enhanced</figcaption>
+        </figure>
+        <figure>
+          <img id="img-gradcam" alt="Grad-CAM Heatmap">
+          <figcaption>Grad-CAM Heatmap</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Quick test samples -->
+    <div class="samples-section">
+      <p class="samples-title">Or try a sample image:</p>
+      <div class="sample-row">
+        {% for s in samples.retina %}
+        <button type="button" class="sample" data-disease="retina" data-key="{{ s.key }}" title="Retina: {{ s.label }}">
+          <img src="{{ s.url }}" alt="{{ s.label }}">
+          <span>{{ s.label }}</span>
+        </button>
+        {% endfor %}
+        {% for s in samples.brain %}
+        <button type="button" class="sample" data-disease="brain" data-key="{{ s.key }}" title="Brain MRI: {{ s.label }}">
+          <img src="{{ s.url }}" alt="{{ s.label }}">
+          <span>{{ s.label }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </main>
+
+  <!-- Trained Models Info & Accuracy Section -->
+  <section class="card models-section">
+    <div class="section-head">
+      <h2>Trained Models &amp; Dataset Information</h2>
+      <p class="muted small">Both models use PyTorch ResNet18 transfer learning evaluated on unseen held-out test sets.</p>
+    </div>
+    <div class="models-grid">
+      {% for key in ['retina', 'brain'] %}
+      {% set m = models[key] %}
+      <div class="model-box">
+        <div class="model-box-head">
+          <div>
+            <h3>{{ m.title }}</h3>
+            <span class="muted small">{{ m.modality }} · {{ m.arch }} ({{ m.input_size }}×{{ m.input_size }})</span>
+          </div>
+          <span class="status-ok">{{ 'Trained' if m.available else 'Missing' }}</span>
+        </div>
+
+        {% if m.available %}
+        <div class="stat-grid">
+          <div class="stat-tile">
+            <strong>{{ m.accuracy }}%</strong>
+            <span>Test Acc</span>
+          </div>
+          <div class="stat-tile">
+            <strong>{{ m.macro_f1 }}%</strong>
+            <span>Macro F1</span>
+          </div>
+          <div class="stat-tile">
+            <strong>{{ "{:,}".format(m.total_images) }}</strong>
+            <span>Total Images</span>
+          </div>
+          <div class="stat-tile">
+            <strong>{{ m.classes|length }}</strong>
+            <span>Classes</span>
+          </div>
+        </div>
+
+        <p class="split-info">
+          Split: <b>{{ "{:,}".format(m.counts.train) }}</b> train ·
+          <b>{{ "{:,}".format(m.counts.val) }}</b> validation ·
+          <b>{{ "{:,}".format(m.counts.test) }}</b> test
+        </p>
+
+        {% if m.per_class %}
+        <table class="metrics-table">
+          <thead>
+            <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Test</th></tr>
+          </thead>
+          <tbody>
+            {% for cls_name, r in m.per_class.items() %}
+            <tr>
+              <td>{{ cls_name }}</td>
+              <td>{{ "%.1f"|format(r.precision * 100) }}%</td>
+              <td>{{ "%.1f"|format(r.recall * 100) }}%</td>
+              <td>{{ "%.1f"|format(r.f1 * 100) }}%</td>
+              <td>{{ r.support }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+
+        {% if m.cm_chart %}
+        <figure class="cm-figure">
+          <img src="{{ m.cm_chart }}" alt="{{ m.title }} confusion matrix">
+          <figcaption>Held-out Test Confusion Matrix</figcaption>
+        </figure>
+        {% endif %}
+        {% else %}
+        <p class="muted small">Model not found. Run <code>python train_models.py --disease {{ key }}</code>.</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <footer class="footer">
+    Educational project only — not for medical diagnosis. Always consult a qualified doctor.
+  </footer>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
